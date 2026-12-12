@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Chat anonyme gratuit – discute avec un inconnu, sans inscription</title>
+<meta name="description" content="Chat anonyme gratuit : discute au hasard avec quelqu’un dans le monde, sans inscription ni pseudo. Tu vois seulement son pays et tu peux passer au suivant quand tu veux.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://chat-anonyme-3tcm.onrender.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chat anonyme gratuit – sans inscription">
+<meta property="og:description" content="Discute au hasard avec un inconnu. Pas de compte, pas de pseudo, juste un chat.">
+<meta property="og:url" content="https://chat-anonyme-3tcm.onrender.com/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💬%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Chat anonyme","applicationCategory":"SocialNetworkingApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"inLanguage":"fr"}</script>
+<style>
+:root{--bg:#fff;--fg:#17181c;--mut:#6b7080;--card:#f0f1f6;--acc:#4f46e5;--accfg:#fff;--bd:#e0e2ea;--skip:#e8442f;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1015;--fg:#eceef4;--mut:#9096a8;--card:#1b1d26;--acc:#7b74ff;--accfg:#0f1015;--bd:#2a2d3a;--skip:#ff6a55;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{height:100vh;height:100dvh;min-height:420px;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--bd)}
+h1{font-size:13px;font-weight:600;color:var(--mut);margin:0;position:absolute;left:-9999px}
+#flag{font-size:34px;line-height:1}
+#who{font-weight:650}
+#st{font-size:13px;color:var(--mut)}
+#cnt{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:80%;padding:8px 12px;border-radius:16px;overflow-wrap:anywhere;white-space:pre-wrap}
+.me{align-self:flex-end;background:var(--acc);color:var(--accfg);border-bottom-right-radius:4px}
+.them{align-self:flex-start;background:var(--card);border-bottom-left-radius:4px}
+.sys{align-self:center;color:var(--mut);font-size:13px;text-align:center;padding:4px 0}
+.bar{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--bd)}
+button,input{font:inherit;border-radius:12px;border:1px solid var(--bd);color:var(--fg);background:var(--bg)}
+input{flex:1;min-width:0;padding:10px 12px}
+button{padding:10px 14px;cursor:pointer}
+#skip{background:var(--skip);color:#fff;border-color:transparent;font-weight:650}
+#send{background:var(--acc);color:var(--accfg);border-color:transparent}
+button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+article{max-width:720px;margin:0 auto;padding:32px 16px 48px;color:var(--fg)}
+article h2{font-size:22px;margin:0 0 12px}
+article h3{font-size:17px;margin:24px 0 6px}
+article p{margin:0 0 12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div id="flag">🌍</div>
+    <div><div id="who">Connexion…</div><div id="st"></div></div>
+    <h1>Chat anonyme gratuit</h1>
+    <div id="cnt"></div>
+  </header>
+  <div id="log" aria-live="polite"></div>
+  <div class="bar">
+    <button id="skip" disabled>Suivant</button>
+    <input id="inp" placeholder="Écris un message…" maxlength="500" autocomplete="off" disabled>
+    <button id="send" disabled>Envoyer</button>
+  </div>
+</div>
+
+<article>
+  <h2>Chat anonyme gratuit, sans inscription</h2>
+  <p>Ici, pas de compte, pas de pseudo, pas de photo : tu arrives et tu es mis en relation au hasard avec quelqu’un qui est connecté en même temps que toi. La seule chose que tu vois de l’autre personne, c’est son pays.</p>
+  <h3>Comment ça marche ?</h3>
+  <p>Dès que tu ouvres la page, la recherche démarre. Quand quelqu’un est trouvé, la discussion commence. Tu peux passer à une autre personne à tout moment avec le bouton « Suivant ».</p>
+  <h3>Mes messages sont-ils conservés ?</h3>
+  <p>Non. Les messages ne sont pas enregistrés : ils disparaissent dès que la conversation se termine.</p>
+  <h3>Règles</h3>
+  <p>Ce chat est réservé aux personnes de 18 ans et plus. Reste respectueux, ne partage jamais d’informations personnelles (adresse, numéro, mots de passe) et quitte la conversation si quelque chose te met mal à l’aise.</p>
+</article>
+
+<script>
+const $=s=>document.querySelector(s);
+const log=$('#log'),inp=$('#inp'),sendB=$('#send'),skipB=$('#skip');
+let ws=null,paired=false;
+
+function cinfo(c){
+  if(!/^[A-Z]{2}$/.test(c||''))return{f:'🌍',n:'Pays inconnu'};
+  let n=c;
+  try{n=new Intl.DisplayNames(['fr'],{type:'region'}).of(c)||c}catch(e){}
+  return{f:String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))),n};
+}
+function add(t,cls){const d=document.createElement('div');d.className='m '+cls;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight}
+function sys(t){add(t,'sys')}
+function view(f,w,s){$('#flag').textContent=f;$('#who').textContent=w;$('#st').textContent=s}
+function lock(on){inp.disabled=sendB.disabled=on}
+function searching(keep){
+  paired=false;lock(true);
+  if(!keep)log.textContent='';
+  view('🔎','Recherche…','En attente de quelqu’un');
+  sys('Recherche de quelqu’un…');
+}
+function connect(){
+  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+  ws.onopen=()=>{skipB.disabled=false;searching(false)};
+  ws.onmessage=e=>{
+    let m;try{m=JSON.parse(e.data)}catch(_){return}
+    if(m.t==='matched'){
+      paired=true;log.textContent='';
+      const c=cinfo(m.c);view(c.f,c.n,'Connecté·e');
+      sys('Tu es connecté·e à un·e inconnu·e. Dis bonjour !');
+      lock(false);inp.focus();
+    }else if(m.t==='msg'&&typeof m.text==='string'){add(m.text.slice(0,500),'them')}
+    else if(m.t==='left'){sys('L’inconnu·e est parti·e.');searching(true);ws.send(JSON.stringify({t:'next'}))}
+    else if(m.t==='online'&&Number.isInteger(m.n)){$('#cnt').textContent=m.n+' en ligne'}
+  };
+  ws.onclose=()=>{paired=false;lock(true);skipB.disabled=true;view('⚠️','Déconnecté','Reconnexion…');setTimeout(connect,2000)};
+}
+skipB.onclick=()=>{if(ws&&ws.readyState===1){searching(false);ws.send(JSON.stringify({t:'next'}))}};
+function sendMsg(){
+  const t=inp.value.trim().slice(0,500);
+  if(!t||!paired||!ws||ws.readyState!==1)return;
+  add(t,'me');inp.value='';
+  ws.send(JSON.stringify({t:'msg',text:t}));
+}
+sendB.onclick=sendMsg;
+inp.onkeydown=e=>{if(e.key==='Enter')sendMsg()};
+connect();
+</script>
+</body>
+</html>
